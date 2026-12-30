@@ -1,0 +1,173 @@
+{
+  "schema": "pc-1555-primary-sources/v1",
+  "note": "Scalar parameters visually verified from rendered PNGs of downloaded primary PDFs cached privately outside this repository. No PDFs or LaTeX sources are redistributed.",
+  "physical_constants": {
+    "k_B_J_per_K": "1.380649e-23",
+    "u_kg": "1.66053906660e-27",
+    "m_Rb87_u": "86.909180527",
+    "Rb87_D2_lambda_nm": "780.241",
+    "source": "SI exact definition of k_B (2019); standard atomic mass & D2 wavelength of 87Rb (Steck Rubidium 87 D Line Data, matching 780 nm printed in arXiv:2301.04675)"
+  },
+  "sources": {
+    "bouscal_2024": {
+      "arxiv": "2301.04675v2",
+      "doi": "10.1088/1367-2630/ad23a4",
+      "url": "https://arxiv.org/abs/2301.04675",
+      "venue": "New J. Phys. 26, 023026 (2024)",
+      "title": "Systematic design of a robust half-W1 photonic crystal waveguide for interfacing slow light and trapped cold atoms",
+      "role": "card_source_restated_open",
+      "platform": "GaInP half-W1 slow-light photonic crystal waveguide (87Rb D2)",
+      "parameters": {
+        "wavelength_nm": {"value": "780", "locator": "p. 3, Sec. II.A"},
+        "refractive_index_at_780nm": {"value": "3.35", "locator": "p. 3, Sec. II.A"},
+        "slab_thickness_nm": {"value": "150", "locator": "p. 3, Sec. II.A"},
+        "lattice_period_a_nm": {"value": "212", "locator": "p. 3, Sec. II.A"},
+        "hole_radius_r_nm": {"value": "63", "locator": "p. 3, Sec. II.A"},
+        "edge_width_L_nm": {"value": "337", "locator": "p. 3, Sec. II.A"},
+        "opt_row1_dy_nm": {"value": "42.7", "locator": "p. 4, Table I"},
+        "opt_row1_dr_nm": {"value": "14.2", "locator": "p. 4, Table I"},
+        "opt_row2_dy_nm": {"value": "53.8", "locator": "p. 4, Table I"},
+        "opt_row2_dr_nm": {"value": "-11.2", "locator": "p. 4, Table I"},
+        "opt_row3_dy_nm": {"value": "-3.7", "locator": "p. 4, Table I"},
+        "opt_row3_dr_nm": {"value": "-10.8", "locator": "p. 4, Table I"},
+        "n_g_avg_fig2a": {"value": "27.7", "locator": "p. 3, Fig. 2(a)"},
+        "n_g_text_rounded": {"value": "28", "locator": "p. 5, Sec. II.B"},
+        "bandwidth_delta_lambda_nm": {"value": "9.2", "locator": "p. 3, Fig. 2(a)"},
+        "trap_distance_y0_nm": {"value": "116", "locator": "p. 1 abstract; p. 5 Sec. II.C; p. 7 Sec. III.B"},
+        "purcell_Gamma1D_over_Gamma0": {"value": "0.71", "locator": "p. 5, Sec. II.C; p. 7, Sec. IV"},
+        "rad_Gamma_prime_over_Gamma0": {"value": "0.8", "locator": "p. 5, Sec. II.C ('Gamma_prime ~ 0.8 Gamma_0')"},
+        "beta_printed": {"value": "0.47", "locator": "p. 5, Sec. II.C"},
+        "beta_thermal_avg_printed": {"value": "0.46", "locator": "p. 6, Sec. II.C (at T = U/2)"},
+        "chiral_forward_pol_frac_text": {"value": "0.92", "locator": "p. 5, Sec. II.C ('92% at the position of the atoms')"},
+        "chiral_forward_pol_frac_fig4_caption": {"value": "0.91", "locator": "p. 5, Fig. 4 caption ('~91%')"},
+        "chiral_excitation_ratio_sigma_plus_minus": {"value": "100", "locator": "p. 5, Fig. 4 caption"},
+        "trap_depth_mK": {"value": "2.6", "locator": "p. 6 Fig. 5 caption; p. 7 Sec. III.B"},
+        "trap_depth_azimuthal_uK": {"value": "100", "locator": "p. 7, Sec. III.B"},
+        "omega_x_MHz": {"value": "1.75", "locator": "p. 7, Sec. III.B"},
+        "omega_y_MHz": {"value": "2.00", "locator": "p. 7, Sec. III.B"},
+        "omega_z_kHz": {"value": "83", "locator": "p. 7, Sec. III.B"},
+        "blue_trap_lambda_nm": {"value": "735.86", "locator": "p. 7, Sec. III.B"},
+        "red_trap_lambda_nm": {"value": "784.45", "locator": "p. 7, Sec. III.B"},
+        "P_blue_per_beam_mW": {"value": "3.1", "locator": "p. 6 Fig. 5 caption; p. 7 Sec. III.B (2 x 3.1 mW)"},
+        "P_red_per_beam_uW": {"value": "93", "locator": "p. 6 Fig. 5 caption; p. 7 Sec. III.B (2 x 93 uW)"}
+      },
+      "discrepancy_notes": [
+        "Fig. 2(a) prints n_avg = 27.7 and Delta_lambda = 9.2 nm, while Sec. II.B text rounds to n_g = 28 over 9 nm.",
+        "Sec. II.C text quotes 92% forward sigma+ polarization fraction at 116 nm (and Fig. 3 caption gives 92-99%), while Fig. 4 caption prints ~91%.",
+        "Trap minimum is printed as 116 nm (abstract, Sec. II.C, Sec. III.B) and 115 nm (Fig. 4 caption, Sec. III opening)."
+      ]
+    },
+    "hansen_2025": {
+      "arxiv": "2511.18211",
+      "url": "https://arxiv.org/abs/2511.18211",
+      "venue": "arXiv preprint (Nov 2025)",
+      "title": "Deterministic coupling of ultracold atomic lattice to a suspended photonic waveguide",
+      "role": "card_source_restated_open",
+      "platform": "Suspended Si3N4 rectangular waveguide (Cs D2)",
+      "parameters": {
+        "waveguide_width_nm": {"value": "180", "locator": "p. 3, p. 4 Sec. II, p. 5 Fig. 4(b)"},
+        "waveguide_height_nm": {"value": "200", "locator": "p. 5 Fig. 4(b) caption"},
+        "evanescent_decay_length_rho_nm": {"value": "743.2", "locator": "p. 4, Sec. II (743.2 +/- 0.1 nm)"},
+        "evanescent_decay_length_err_nm": {"value": "0.1", "locator": "p. 4, Sec. II"},
+        "atom_temperature_uK": {"value": "40", "locator": "p. 5, Fig. 4 caption and Sec. II"},
+        "lamb_dicke_eta": {"value": "0.26", "locator": "p. 4, Sec. II"},
+        "overall_chip_loss_upper_bound_dB": {"value": "3", "locator": "p. 5, Sec. III ('below 3 dB')"},
+        "tweezer_array_rows_cols": {"value": "4x8", "locator": "p. 3, Sec. II (Fig. 3a)"},
+        "tweezer_waist_um": {"value": "1.2", "locator": "p. 3, Fig. 2 caption"}
+      },
+      "discrepancy_notes": [
+        "Paper does not print a measured single-atom beta factor or per-unit-length propagation loss alpha; overall transmission loss (<3 dB) combines fiber-chip coupling and waveguide loss and is NOT treated as per-atom attenuation in our theorems."
+      ]
+    },
+    "takahata_2026": {
+      "arxiv": "2603.21812",
+      "url": "https://arxiv.org/abs/2603.21812",
+      "venue": "arXiv preprint (Mar 2026)",
+      "title": "Fiber-optic quantum interface with an array of more than 100 individually addressable atoms on an optical nanofiber",
+      "role": "card_source_progress",
+      "platform": "310 nm silica optical nanofiber with 200-tweezer SLM array (Cs D2)",
+      "parameters": {
+        "nanofiber_diameter_nm": {"value": "310", "locator": "p. 1 abstract"},
+        "tweezer_sites": {"value": "200", "locator": "p. 1 abstract; p. 4"},
+        "filling_factor_w": {"value": "0.775", "locator": "p. 4"},
+        "mean_atom_number_N": {"value": "155", "locator": "p. 1 abstract; p. 4 (w * 200 = 155)"},
+        "lower_bound_N": {"value": "108", "locator": "p. 4"},
+        "site_pitch_um": {"value": "5", "locator": "p. 2 Fig. 1 caption / text"},
+        "atom_surface_dist_2nd_site_nm": {"value": "670", "locator": "p. 1 abstract (p. 8 gives 671 nm)"},
+        "atom_surface_dist_1st_site_nm": {"value": "190", "locator": "p. 8 Methods"},
+        "peak_OD": {"value": "1.2", "locator": "p. 5"},
+        "d0_printed": {"value": "0.077", "locator": "p. 5 ('d_0 = OD/N ~ 0.077')"},
+        "beta_printed_percent": {"value": "0.38", "locator": "p. 5 ('beta = d_0/2 ~ 0.38%')"},
+        "beta_theory_2nd_site_percent": {"value": "0.6", "locator": "p. 5, p. 8 Methods"},
+        "beta_theory_1st_site_percent": {"value": "5.3", "locator": "p. 8 Methods"},
+        "g2_0_observed": {"value": "0.26", "locator": "p. 1 abstract; p. 11 Supp. Note 2"},
+        "lifetime_310nm_s": {"value": "0.26", "locator": "p. 5 Fig. 4b caption"},
+        "lifetime_max_280nm_s": {"value": "0.46", "locator": "p. 1 abstract; p. 5 Fig. 4c caption (100 sites)"}
+      },
+      "discrepancy_notes": [
+        "Factor-of-10 typographical error in printed d_0 on p. 5: OD = 1.2 and N = 155 give OD/N = 0.0077419..., NOT 0.077; the subsequent printed beta = d_0/2 ~ 0.38% uses the true value 0.0077419/2 = 0.0038710 (0.387%).",
+        "Atom-surface separation of the second lattice site is printed as 670 nm in the abstract and 671 nm in Methods (p. 8)."
+      ]
+    },
+    "bliokh_2023": {
+      "arxiv": "2301.05349",
+      "doi": "10.1088/2040-8986/acea92",
+      "url": "https://doi.org/10.1088/2040-8986/acea92",
+      "venue": "J. Opt. 25, 103001 (2023)",
+      "title": "Roadmap on structured waves (Sec. 11: Rauschenbeutel, Schneeweiss, and Volz)",
+      "role": "card_source_posed",
+      "parameters": {
+        "wgm_resonator_beta_percent": {"value": "47", "locator": "Sec. 11 (arXiv:2301.05349), 'about 47%'"},
+        "vdw_min_distance_nm": {"value": "200", "locator": "Sec. 11, '~200 nm'"}
+      }
+    },
+    "maeda_2026": {
+      "arxiv": "2512.21533v1",
+      "doi": "10.1364/OPTICA.588749",
+      "url": "https://arxiv.org/abs/2512.21533",
+      "venue": "Optica (2026); arXiv:2512.21533 (Dec 2025)",
+      "title": "Waveguide-array-based multiplexed photonic interface for atom array",
+      "role": "recent_related_experiment",
+      "parameters": {
+        "coupled_channels": {"value": "10", "locator": "p. 1 abstract"},
+        "total_channels": {"value": "32", "locator": "p. 1 abstract"},
+        "waveguide_pitch_um": {"value": "25", "locator": "p. 1 abstract"},
+        "atom_array_spacing_um": {"value": "7.5", "locator": "p. 1"},
+        "correlation_visibility": {"value": "0.87", "locator": "p. 1 abstract"}
+      }
+    },
+    "zhang_2026": {
+      "arxiv": "2510.13671v4",
+      "doi": "10.1103/97jv-13r6",
+      "url": "https://arxiv.org/abs/2510.13671",
+      "venue": "PRX Quantum (2026); arXiv:2510.13671v4 (Jul 2026)",
+      "title": "Robust Superradiance and Spontaneous Spin Ordering in Disordered Waveguide Quantum Electrodynamics",
+      "role": "recent_related_theory"
+    }
+  },
+  "prior_accepted_solutions": {
+    "issue_376": {
+      "url": "https://github.com/OpenRSI-Foundation/physics-commons/issues/376",
+      "author": "DTitovAI",
+      "commit": "78bd38a18ce2f08898155f9dec8dc026f5555bf1",
+      "claim": "partial result",
+      "ten_site_p0": "9/10",
+      "ten_site_Vmax": "1/81",
+      "four_site_p0": "3/8",
+      "four_site_Vmax": "11/27",
+      "dim8_ten_site_V_bound": "65/81",
+      "init_vs_int_example_N10_int": "9/91"
+    },
+    "issue_4814": {
+      "url": "https://github.com/OpenRSI-Foundation/physics-commons/issues/4814",
+      "author": "DTitovAI",
+      "commit": "7d1b89db152a90c693795e8d2625e5826d55a3d7",
+      "claim": "full solution (under driven 4-level shelving + 2N+1 independent resonator modes)",
+      "N4_beta": "0.924774",
+      "N8_beta": "0.966717",
+      "N16_beta": "0.984051",
+      "N32_beta": "0.992132163",
+      "scaling": "1 - beta = Theta(N^-1), V_ij = 1, L = Theta(N^5)"
+    }
+  }
+}

@@ -1,0 +1,246 @@
+{
+  "all_optimize_exit_2": true,
+  "optimize_refusal_checks": [
+    {
+      "PYTHONOPTIMIZE_1_rc": 2,
+      "dash_O_rc": 2,
+      "script": "src/prove_theorem_1.py"
+    },
+    {
+      "PYTHONOPTIMIZE_1_rc": 2,
+      "dash_O_rc": 2,
+      "script": "src/prove_theorem_2.py"
+    },
+    {
+      "PYTHONOPTIMIZE_1_rc": 2,
+      "dash_O_rc": 2,
+      "script": "src/verify_all.py"
+    },
+    {
+      "PYTHONOPTIMIZE_1_rc": 2,
+      "dash_O_rc": 2,
+      "script": "src/test_tamper.py"
+    }
+  ],
+  "schema": "pc-1555-tamper/v1",
+  "tamper_tests_rejected": 36,
+  "tamper_tests_total": 36,
+  "tests": [
+    {
+      "description": "Delete proof.md",
+      "first_error": "missing:proof.md",
+      "id": "T01_missing_proof_md",
+      "rejected": true
+    },
+    {
+      "description": "Flip 1 byte in README.md without updating manifest",
+      "first_error": "manifest_sha_mismatch:README.md",
+      "id": "T02_manifest_sha_flip",
+      "rejected": true
+    },
+    {
+      "description": "Wrong file_count in manifest.json",
+      "first_error": "manifest_count_mismatch",
+      "id": "T03_manifest_count_wrong",
+      "rejected": true
+    },
+    {
+      "description": "Drop dummy PDF inside repo",
+      "first_error": "forbidden_ext:paper.pdf",
+      "id": "T04_forbidden_pdf",
+      "rejected": true
+    },
+    {
+      "description": "Drop dummy .tex inside repo",
+      "first_error": "forbidden_ext:paper.tex",
+      "id": "T05_forbidden_tex",
+      "rejected": true
+    },
+    {
+      "description": "Drop dummy .pyc inside repo",
+      "first_error": "forbidden_ext:src/x.pyc",
+      "id": "T06_forbidden_pyc",
+      "rejected": true
+    },
+    {
+      "description": "Create __pycache__ file",
+      "first_error": "pycache:src/__pycache__/a.bin",
+      "id": "T07_forbidden_pycache",
+      "rejected": true
+    },
+    {
+      "description": "Inject storage path leak into README.md",
+      "first_error": "leak:<redacted_token>:README.md",
+      "id": "T08_path_leak_pscratch",
+      "rejected": true
+    },
+    {
+      "description": "Inject username leak into log.md",
+      "first_error": "leak:<redacted_token>:log.md",
+      "id": "T09_path_leak_user",
+      "rejected": true
+    },
+    {
+      "description": "Inject host leak into log.md",
+      "first_error": "leak:<redacted_token>:log.md",
+      "id": "T10_path_leak_host",
+      "rejected": true
+    },
+    {
+      "description": "Lower T1 precision_dps to 16",
+      "first_error": "t1_low_dps",
+      "id": "T11_t1_low_dps",
+      "rejected": true
+    },
+    {
+      "description": "Corrupt T1 SymPy energy conservation count",
+      "first_error": "t1_energy_nonzero",
+      "id": "T12_t1_energy_err",
+      "rejected": true
+    },
+    {
+      "description": "Corrupt T1 Laguerre impulse check",
+      "first_error": "t1_lag_nonzero",
+      "id": "T13_t1_lag_err",
+      "rejected": true
+    },
+    {
+      "description": "Corrupt T1 Gram binomial check",
+      "first_error": "t1_gram_nonzero",
+      "id": "T14_t1_gram_err",
+      "rejected": true
+    },
+    {
+      "description": "Corrupt T1 Legendre identity check",
+      "first_error": "t1_leg_nonzero",
+      "id": "T15_t1_leg_err",
+      "rejected": true
+    },
+    {
+      "description": "Inflate T1 Arb-mpmath discrepancy",
+      "first_error": "t1_arb_mp_diff",
+      "id": "T16_t1_arb_mp_diff",
+      "rejected": true
+    },
+    {
+      "description": "Perturb T1 m=640 asymptotic ratio",
+      "first_error": "t1_asym_m640",
+      "id": "T17_t1_asym_ratio_bad",
+      "rejected": true
+    },
+    {
+      "description": "Force T1 sum rule above 1",
+      "first_error": "t1_sum_rule_ge_1",
+      "id": "T18_t1_sum_rule_exceeds_1",
+      "rejected": true
+    },
+    {
+      "description": "Corrupt T1 lossless chiral visibility > 0",
+      "first_error": "t1_ideal_V_nonzero",
+      "id": "T19_t1_ideal_V_nonzero",
+      "rejected": true
+    },
+    {
+      "description": "Shift C++17 chiral value by 1e-6",
+      "first_error": "t1_cpp_mismatch_m10",
+      "id": "T20_t1_cpp_mismatch",
+      "rejected": true
+    },
+    {
+      "description": "Corrupt T2 SymPy energy check",
+      "first_error": "t2_sympy_energy",
+      "id": "T21_t2_sympy_energy",
+      "rejected": true
+    },
+    {
+      "description": "Change Bragg c_L limit from 1/3 to 1/2",
+      "first_error": "t2_cL_not_one_third",
+      "id": "T22_t2_cL_wrong",
+      "rejected": true
+    },
+    {
+      "description": "Inflate T2 Arb Lyapunov energy error",
+      "first_error": "t2_arb_energy_bragg_sym_N8_lossless",
+      "id": "T23_t2_arb_eerr",
+      "rejected": true
+    },
+    {
+      "description": "Perturb C++17 Bragg beta_B_int",
+      "first_error": "t2_cpp_bB_bragg_sym_N8_lossless",
+      "id": "T24_t2_cpp_bB_mismatch",
+      "rejected": true
+    },
+    {
+      "description": "Push subradiant rate below 1-beta_0",
+      "first_error": "t2_subrad_floor_N2",
+      "id": "T25_t2_subrad_floor_broken",
+      "rejected": true
+    },
+    {
+      "description": "Perturb C++17 cL_N40",
+      "first_error": "t2_cL40_cpp_diff",
+      "id": "T26_t2_cL40_cpp_mismatch",
+      "rejected": true
+    },
+    {
+      "description": "Perturb C++17 lin_N256 infid",
+      "first_error": "t3_lin256_cpp",
+      "id": "T27_t3_lin256_cpp_mismatch",
+      "rejected": true
+    },
+    {
+      "description": "Violate elementary chiral upper bound",
+      "first_error": "t3_elem_bound",
+      "id": "T28_t3_elem_bound_violated",
+      "rejected": true
+    },
+    {
+      "description": "Violate chiral linear impossibility bound",
+      "first_error": "t3_chiral_lin_ub",
+      "id": "T29_t3_chiral_lin_ub_violated",
+      "rejected": true
+    },
+    {
+      "description": "Set Debye-Waller factor > 1",
+      "first_error": "t4_dw_bounds",
+      "id": "T30_t4_dw_bounds",
+      "rejected": true
+    },
+    {
+      "description": "Swap BZ-edge and free-space Debye-Waller",
+      "first_error": "t4_dw_order",
+      "id": "T31_t4_dw_order",
+      "rejected": true
+    },
+    {
+      "description": "Inflate dimer detuning error",
+      "first_error": "t4_dimer_err",
+      "id": "T32_t4_dimer_err",
+      "rejected": true
+    },
+    {
+      "description": "Set MC z-score above 4",
+      "first_error": "t4_mc_z",
+      "id": "T33_t4_mc_z_fail",
+      "rejected": true
+    },
+    {
+      "description": "Silently mark takahata d_0 typo as within_tol=True",
+      "first_error": "t5_typo_not_flagged",
+      "id": "T34_t5_hide_typo",
+      "rejected": true
+    },
+    {
+      "description": "Hardcode takahata d_0 checked_by_calculation=True",
+      "first_error": "t5_typo_calc_true",
+      "id": "T35_t5_fake_calc_bool",
+      "rejected": true
+    },
+    {
+      "description": "Set verification_report overall_verified=False",
+      "first_error": "vr_not_true",
+      "id": "T36_vr_overall_false",
+      "rejected": true
+    }
+  ]
+}
