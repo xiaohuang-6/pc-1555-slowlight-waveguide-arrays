@@ -155,17 +155,48 @@ def main() -> None:
 
     lin_results = []
     t1_ref = 1e-6
+    N_lin_floor = float(np.sqrt(3.0 * a0 / t1_ref) / ng_min)
     asym_lin_infid = 2.0 * np.sqrt(a0 * t1_ref / 3.0)
     asym_lin_exact_denom = asym_lin_infid / (1.0 + asym_lin_infid)
-    for n in [4, 8, 16, 32, 64, 128, 256, 512]:
+    # Exact continuum limit of min_{x>0} infid(N, n_g) as N->oo with x = N*t1*n_g fixed:
+    # 2*g_plus/(b*N) -> ((1 - exp(-x/2))/(x/2))^2,
+    # g_prop/(b*N)   -> (4/x)*(1 - 4*(1-exp(-x/2))/x + (1-exp(-x))/x),
+    # g_rad/(b*N)    -> a0*t1/x.
+    def cont_lin_infid(x: float) -> float:
+        emh = -float(np.expm1(-0.5 * x))
+        em1 = -float(np.expm1(-x))
+        gp_lim = (2.0 * emh / x) ** 2
+        gprop_lim = (4.0 / x) * (1.0 - 4.0 * emh / x + em1 / x)
+        grad_lim = (a0 * t1_ref) / x
+        return (gprop_lim + grad_lim) / (gp_lim + gprop_lim + grad_lim)
+
+    res_cont = spo.minimize_scalar(
+        lambda lx: cont_lin_infid(float(np.exp(lx))),
+        bounds=(np.log(1e-5), np.log(10.0)),
+        method="bounded",
+        options={"xatol": 1e-12},
+    )
+    cont_x_opt = float(np.exp(res_cont.x))
+    cont_infid_lim = float(res_cont.fun)
+
+    for n in [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 2888, 2889, 4096, 8192]:
         res = spo.minimize_scalar(
             lambda logng: exact_bragg_infid_init(n, float(np.exp(logng)), a0, t1_ref, 0.0),
-            bounds=(np.log(1e-3), np.log(1e4)),
+            bounds=(np.log(1e-3), np.log(1e5)),
             method="bounded",
-            options={"xatol": 1e-11},
+            options={"xatol": 1e-12},
         )
         ng_opt = float(np.exp(res.x))
         infid_opt = float(res.fun)
+        res_c = spo.minimize_scalar(
+            lambda logng: exact_bragg_infid_init(n, float(np.exp(logng)), a0, t1_ref, 0.0),
+            bounds=(np.log(ng_min), np.log(1e5)),
+            method="bounded",
+            options={"xatol": 1e-12},
+        )
+        ng_c = float(np.exp(res_c.x))
+        infid_c = float(res_c.fun)
+        cN = float(2.0 * np.sqrt((n - 1) * (2 * n - 1) / (6.0 * n * n) * a0 * t1_ref))
         # Cross-check with exact integrated Lyapunov for N <= 64
         infid_int = None
         if n <= 64:
@@ -178,8 +209,12 @@ def main() -> None:
                 "ng_asym_formula": float(np.sqrt(3.0 * a0 / t1_ref) / n),
                 "infid_init_opt": infid_opt,
                 "infid_int_at_ng_opt": infid_int,
-                "infid_asym_ceiling": float(asym_lin_infid),
-                "infid_exact_ceiling_ratio": float(infid_opt / asym_lin_infid),
+                "infid_asym_plateau_c0": float(asym_lin_infid),
+                "finite_N_cN_over_1pcN": float(cN / (1.0 + cN)),
+                "infid_exact_plateau_ratio": float(infid_opt / asym_lin_infid),
+                "ng_opt_floored_335": ng_c,
+                "infid_floored_335": infid_c,
+                "hits_ng_floor_335": bool(ng_opt < ng_min),
             }
         )
 
@@ -256,11 +291,10 @@ def main() -> None:
             {"N": n, "ng_opt": ng_cq, "p1_opt": p_cq, "analytic_ub_m_m34": ub_cq, "ratio": p_cq / ub_cq}
         )
 
-    # Certified 80-dps Arb check of linear ceiling constant
+    # Certified 80-dps Arb check of leading-order linear plateau constant c0 = 2*sqrt(a0*t1/3)
     t1_arb = arb_from_str("1e-6")
-    ceil_arb = 2 * (a0_arb * t1_arb / 3).sqrt()
-    # At N=256, check ratio_infid_to_asym approaches 1 as N grows
-    lin_ratio_last = lin_results[-1]["infid_exact_ceiling_ratio"]
+    plateau_c0_arb = 2 * (a0_arb * t1_arb / 3).sqrt()
+    lin_ratio_last = lin_results[-1]["infid_exact_plateau_ratio"]
     quad_ratio_last = quad_results[-1]["ratio_infid_to_asym"]
 
     # Certified Arb check for exact conversion dB/mm at reference t1=1e-6, t2=1e-7, n_g=27.7
@@ -283,8 +317,17 @@ def main() -> None:
         "sympy_checks": sym_checks,
         "elementary_chiral_bound_arb_checks": bound_checks,
         "linear_loss_t1_1e-6": {
-            "analytic_ceiling_2sqrt_a0_t1_over_3": arb_to_dict(ceil_arb),
-            "analytic_ceiling_exact_denom": asym_lin_exact_denom,
+            "analytic_plateau_c0_2sqrt_a0_t1_over_3": arb_to_dict(plateau_c0_arb),
+            "analytic_plateau_c0_over_1pc0": asym_lin_exact_denom,
+            "continuum_limit_x_opt": cont_x_opt,
+            "continuum_limit_infid": cont_infid_lim,
+            "N_lin_floor_at_ng_3p35": N_lin_floor,
+            "plateau_note": (
+                "c0 = 2*sqrt(a0*t1/3) is the leading-order plateau (NOT a finite-N lower bound); "
+                "finite-N factor (N-1)(2N-1)/(2N^2) < 1 and denominator loss push infid below c0 "
+                "(e.g. 0.003943 at N=2, 0.006410 at N=256, 0.006429 continuum limit). "
+                "Unconstrained n_g*(N) drops below the GaInP floor 3.35 at N_lin_floor = 2888.5."
+            ),
             "rows": lin_results,
             "last_ratio_to_asymptotic": lin_ratio_last,
         },
@@ -300,7 +343,8 @@ def main() -> None:
     }
     write_json_deterministic(repo_root() / "data" / "results_t3.json", out)
     print(
-        f"T3 OK: a0={a0:.4f}, lin_ceil={float(ceil_arb.mid()):.6f}, "
+        f"T3 OK: a0={a0:.4f}, lin_plateau_c0={float(plateau_c0_arb.mid()):.6f}, "
+        f"lin_cont={cont_infid_lim:.6f}, N_lin_floor={N_lin_floor:.1f}, "
         f"N_floor_quad={N_floor_quad:.1f}, chiral_lin@256 ratio={chiral_lin_rows[-1]['ratio']:.4f}"
     )
 

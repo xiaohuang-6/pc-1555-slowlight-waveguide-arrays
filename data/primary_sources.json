@@ -2,11 +2,12 @@
   "schema": "pc-1555-primary-sources/v1",
   "note": "Scalar parameters visually verified from rendered PNGs of downloaded primary PDFs cached privately outside this repository. No PDFs or LaTeX sources are redistributed.",
   "physical_constants": {
+    "h_J_s": "6.62607015e-34",
     "k_B_J_per_K": "1.380649e-23",
     "u_kg": "1.66053906660e-27",
     "m_Rb87_u": "86.909180527",
     "Rb87_D2_lambda_nm": "780.241",
-    "source": "SI exact definition of k_B (2019); standard atomic mass & D2 wavelength of 87Rb (Steck Rubidium 87 D Line Data, matching 780 nm printed in arXiv:2301.04675)"
+    "source": "SI exact definitions of h and k_B (2019); standard atomic mass & D2 wavelength of 87Rb (Steck Rubidium 87 D Line Data, matching 780 nm printed in arXiv:2301.04675)"
   },
   "sources": {
     "bouscal_2024": {

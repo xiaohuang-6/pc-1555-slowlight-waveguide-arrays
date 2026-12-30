@@ -135,18 +135,30 @@ def validate_repo_state(root: Path) -> tuple[bool, list[str]]:
     need(abs(cL40_py["cL_init"] - cpp["t2_cL_N40"]["cL_init"]) < 1e-8, "t2_cL40_cpp_diff")
 
     # T3 checks
-    need(float(t3["linear_loss_t1_1e-6"]["analytic_ceiling_2sqrt_a0_t1_over_3"]["float"]) > 0.0, "t3_lin_ceil_pos")
+    need(float(t3["linear_loss_t1_1e-6"]["analytic_plateau_c0_2sqrt_a0_t1_over_3"]["float"]) > 0.0, "t3_lin_plateau_pos")
+    need(2800.0 < float(t3["linear_loss_t1_1e-6"]["N_lin_floor_at_ng_3p35"]) < 3000.0, "t3_lin_floor_range")
     lin256 = next(r for r in t3["linear_loss_t1_1e-6"]["rows"] if r["N"] == 256)
+    lin2 = next(r for r in t3["linear_loss_t1_1e-6"]["rows"] if r["N"] == 2)
+    need(lin2["infid_init_opt"] < float(t3["linear_loss_t1_1e-6"]["analytic_plateau_c0_2sqrt_a0_t1_over_3"]["float"]), "t3_lin2_below_c0")
     need(abs(lin256["infid_init_opt"] - cpp["t3_slowlight"]["lin_N256"]["infid_opt"]) < 1e-10, "t3_lin256_cpp")
     need(all(float(r["ratio_exact_to_bound"]["float"]) < 1.0 for r in t3["elementary_chiral_bound_arb_checks"]), "t3_elem_bound")
     need(all(r["ratio"] <= 1.0 + 1e-12 for r in t3["chiral_single_atom_impossibility"]["linear_t1_1e-4"]), "t3_chiral_lin_ub")
     need(all(r["ratio"] <= 1.0 + 1e-12 for r in t3["chiral_single_atom_impossibility"]["quadratic_t2_1e-5"]), "t3_chiral_quad_ub")
 
-    # T4 checks
-    need(len(t4["bouscal_2024_thermal_spreads"]) == 5, "t4_thermal_len")
-    for row in t4["bouscal_2024_thermal_spreads"]:
-        need(0.0 < float(row["DW_w2_BZ_edge"]["float"]) <= 1.0, "t4_dw_bounds")
-        need(float(row["DW_w2_BZ_edge"]["float"]) <= float(row["DW_w2_free"]["float"]) + 1e-15, "t4_dw_order")
+    # T4 checks (quantum HO widths strictly >= zero-point widths)
+    need("bouscal_2024_zpf_and_T_ho" in t4, "t4_missing_zpf")
+    if "bouscal_2024_zpf_and_T_ho" in t4:
+        zx = float(t4["bouscal_2024_zpf_and_T_ho"]["sigma_x_zpf_nm"]["float"])
+        zy = float(t4["bouscal_2024_zpf_and_T_ho"]["sigma_y_zpf_nm"]["float"])
+        zz = float(t4["bouscal_2024_zpf_and_T_ho"]["sigma_z_zpf_nm"]["float"])
+        need(len(t4["bouscal_2024_thermal_spreads"]) == 6, "t4_thermal_len")
+        for row in t4["bouscal_2024_thermal_spreads"]:
+            need(row.get("model") == "quantum_HO_coth", "t4_not_quantum_model")
+            need(float(row["sigma_x_nm"]["float"]) >= zx - 1e-12, "t4_sx_below_zpf")
+            need(float(row["sigma_y_nm"]["float"]) >= zy - 1e-12, "t4_sy_below_zpf")
+            need(float(row["sigma_z_nm"]["float"]) >= zz - 1e-12, "t4_sz_below_zpf")
+            need(0.0 < float(row["DW_w2_BZ_edge"]["float"]) <= 1.0, "t4_dw_bounds")
+            need(float(row["DW_w2_BZ_edge"]["float"]) <= float(row["DW_w2_free"]["float"]) + 1e-15, "t4_dw_order")
     need(all(r["abs_err"] < 1e-12 for r in t4["dimer_detuning_hom_check"]), "t4_dimer_err")
     need(vr["checks"]["t4_mc_max_z"] < 4.0, "t4_mc_z")
 
@@ -209,7 +221,7 @@ def main() -> None:
                 }
             )
 
-    # 36 adversarial data/structure/hygiene tamper tests
+    # 39 adversarial data/structure/hygiene tamper tests
     run_tamper("T01_missing_proof_md", "Delete proof.md", lambda r: (r / "proof.md").unlink())
     run_tamper("T02_manifest_sha_flip", "Flip 1 byte in README.md without updating manifest", lambda r: (r / "README.md").write_text((r / "README.md").read_text() + " "))
     run_tamper("T03_manifest_count_wrong", "Wrong file_count in manifest.json", lambda r: mutate_json(r, "manifest.json", lambda d: d.__setitem__("file_count", 999), update_manifest=False))
@@ -246,6 +258,9 @@ def main() -> None:
     run_tamper("T34_t5_hide_typo", "Silently mark takahata d_0 typo as within_tol=True", lambda r: mutate_json(r, "data/results_t5.json", lambda d: [x.__setitem__("within_tol", True) for x in d["audit_rows"] if x["id"] == "takahata_d0_printed_typo_audit"]))
     run_tamper("T35_t5_fake_calc_bool", "Hardcode takahata d_0 checked_by_calculation=True", lambda r: mutate_json(r, "data/results_t5.json", lambda d: [x.__setitem__("checked_by_calculation", True) for x in d["audit_rows"] if x["id"] == "takahata_d0_printed_typo_audit"]))
     run_tamper("T36_vr_overall_false", "Set verification_report overall_verified=False", lambda r: mutate_json(r, "data/verification_report.json", lambda d: d.__setitem__("overall_verified", False)))
+    run_tamper("T37_t3_lin_floor_wrong", "Corrupt T3 N_lin_floor outside [2800, 3000]", lambda r: mutate_json(r, "data/results_t3.json", lambda d: d["linear_loss_t1_1e-6"].__setitem__("N_lin_floor_at_ng_3p35", 500.0)))
+    run_tamper("T38_t4_sub_zpf_width", "Inject sub-ZPF classical width 2.81 nm at 10 uK", lambda r: mutate_json(r, "data/results_t4.json", lambda d: d["bouscal_2024_thermal_spreads"][1]["sigma_x_nm"].__setitem__("float", "2.81")))
+    run_tamper("T39_t4_missing_zpf_key", "Delete bouscal_2024_zpf_and_T_ho metadata", lambda r: mutate_json(r, "data/results_t4.json", lambda d: d.pop("bouscal_2024_zpf_and_T_ho", None)))
 
     # -O and PYTHONOPTIMIZE=1 literal exit 2 checks across every entrypoint
     opt_checks = []

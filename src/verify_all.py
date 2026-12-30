@@ -247,8 +247,9 @@ def make_plots(root: Path) -> None:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.5, 4.2))
     lr = t3["linear_loss_t1_1e-6"]["rows"]
     qr = t3["quadratic_loss_t2_1e-7"]["rows"]
-    ax1.loglog([r["N"] for r in lr], [r["infid_init_opt"] for r in lr], "o-", color="#d62728", label=r"Linear loss $\tilde\alpha_1 n_g$ (optimal $n_g$)")
-    ax1.axhline(float(t3["linear_loss_t1_1e-6"]["analytic_ceiling_2sqrt_a0_t1_over_3"]["float"]), ls="--", color="#d62728", alpha=0.6, label=r"$2\sqrt{a_0\tilde\alpha_1/3}$ ceiling")
+    ax1.loglog([r["N"] for r in lr], [r["infid_init_opt"] for r in lr], "o-", color="#d62728", label=r"Linear loss $\tilde\alpha_1 n_g$ (unconstr.)")
+    ax1.loglog([r["N"] for r in lr], [r["infid_floored_335"] for r in lr], "v:", color="#ff7f0e", markersize=4, label=r"Linear loss ($n_g \geq 3.35$ floor)")
+    ax1.axhline(float(t3["linear_loss_t1_1e-6"]["analytic_plateau_c0_2sqrt_a0_t1_over_3"]["float"]), ls="--", color="#d62728", alpha=0.6, label=r"Leading-order plateau $c_0$")
     ax1.loglog([r["N"] for r in qr], [r["infid_unconstrained"] for r in qr], "s-", color="#1f77b4", label=r"Quad. loss $\tilde\alpha_2 n_g^2$ (unconstr.)")
     ax1.loglog([r["N"] for r in qr], [r["infid_floored_335"] for r in qr], "^:", color="#2ca02c", label=r"Quad. loss ($n_g \geq 3.35$ floor)")
     ax1.loglog([r["N"] for r in qr], [r["infid_asym_N_m13"] for r in qr], "--", color="#1f77b4", alpha=0.55, label=r"$N^{-1/3}$ scaling")

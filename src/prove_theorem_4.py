@@ -120,27 +120,57 @@ def sym_verify_disorder_and_detuning() -> dict[str, Any]:
     }
 
 
-def thermal_spreads_bouscal(ps: dict[str, Any]) -> list[dict[str, Any]]:
+def thermal_spreads_bouscal(ps: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     pc = ps["physical_constants"]
     bc = ps["sources"]["bouscal_2024"]["parameters"]
+    two_pi = 2 * flint.arb.pi()
+    h_planck = arb_from_str(pc["h_J_s"])
+    hbar = h_planck / two_pi
     kB = arb_from_str(pc["k_B_J_per_K"])
     u = arb_from_str(pc["u_kg"])
     mRb = arb_from_str(pc["m_Rb87_u"]) * u
     lam = arb_from_str(pc["Rb87_D2_lambda_nm"]) * arb_from_str("1e-9")
     a_lat = arb_from_str(bc["lattice_period_a_nm"]["value"]) * arb_from_str("1e-9")
-    two_pi = 2 * flint.arb.pi()
     kx_free = two_pi / lam
     kx_edge = flint.arb.pi() / a_lat
     wx = two_pi * arb_from_str(bc["omega_x_MHz"]["value"]) * arb_from_str("1e6")
     wy = two_pi * arb_from_str(bc["omega_y_MHz"]["value"]) * arb_from_str("1e6")
     wz = two_pi * arb_from_str(bc["omega_z_kHz"]["value"]) * arb_from_str("1e3")
 
-    rows = []
-    for T_uK in [10, 50, 100, 300, 1300]:
+    def zpf_and_Tho(w: flint.arb) -> tuple[flint.arb, flint.arb]:
+        zpf = (hbar / (2 * mRb * w)).sqrt()
+        t_ho = hbar * w / kB
+        return zpf, t_ho
+
+    zx, tx = zpf_and_Tho(wx)
+    zy, ty = zpf_and_Tho(wy)
+    zz, tz = zpf_and_Tho(wz)
+    zpf_info = {
+        "sigma_x_zpf_nm": arb_to_dict(zx * arb_from_str("1e9"), 12),
+        "sigma_y_zpf_nm": arb_to_dict(zy * arb_from_str("1e9"), 12),
+        "sigma_z_zpf_nm": arb_to_dict(zz * arb_from_str("1e9"), 12),
+        "T_ho_x_uK": arb_to_dict(tx * arb_from_str("1e6"), 12),
+        "T_ho_y_uK": arb_to_dict(ty * arb_from_str("1e6"), 12),
+        "T_ho_z_uK": arb_to_dict(tz * arb_from_str("1e6"), 12),
+    }
+
+    def q_width(w: flint.arb, zpf: flint.arb, T_uK: int) -> tuple[flint.arb, flint.arb, flint.arb]:
+        if T_uK == 0:
+            return zpf, flint.arb(0), flint.arb(0)
         T = flint.arb(T_uK) * arb_from_str("1e-6")
-        sx = (kB * T / (mRb * wx * wx)).sqrt()
-        sy = (kB * T / (mRb * wy * wy)).sqrt()
-        sz = (kB * T / (mRb * wz * wz)).sqrt()
+        arg = hbar * w / (2 * kB * T)
+        # coth(arg) = cosh(arg) / sinh(arg) in 80-dps Arb
+        coth = arg.cosh() / arg.sinh()
+        s_q = (zpf * zpf * coth).sqrt()
+        s_cl = (kB * T / (mRb * w * w)).sqrt()
+        n_bar = (coth - 1) / 2
+        return s_q, s_cl, n_bar
+
+    rows = []
+    for T_uK in [0, 10, 50, 100, 300, 1300]:
+        sx, sx_cl, nx = q_width(wx, zx, T_uK)
+        sy, sy_cl, ny = q_width(wy, zy, T_uK)
+        sz, sz_cl, nz = q_width(wz, zz, T_uK)
         sp_free = kx_free * sx
         sp_edge = kx_edge * sx
         dw_free = (-(sp_free * sp_free)).exp()
@@ -148,16 +178,23 @@ def thermal_spreads_bouscal(ps: dict[str, Any]) -> list[dict[str, Any]]:
         rows.append(
             {
                 "T_uK": T_uK,
+                "model": "quantum_HO_coth",
                 "sigma_x_nm": arb_to_dict(sx * arb_from_str("1e9"), 12),
                 "sigma_y_nm": arb_to_dict(sy * arb_from_str("1e9"), 12),
                 "sigma_z_nm": arb_to_dict(sz * arb_from_str("1e9"), 12),
+                "sigma_x_classical_nm": arb_to_dict(sx_cl * arb_from_str("1e9"), 12),
+                "sigma_y_classical_nm": arb_to_dict(sy_cl * arb_from_str("1e9"), 12),
+                "sigma_z_classical_nm": arb_to_dict(sz_cl * arb_from_str("1e9"), 12),
+                "n_bar_x": arb_to_dict(nx, 12),
+                "n_bar_y": arb_to_dict(ny, 12),
+                "n_bar_z": arb_to_dict(nz, 12),
                 "sigma_phi_free": arb_to_dict(sp_free, 12),
                 "sigma_phi_BZ_edge": arb_to_dict(sp_edge, 12),
                 "DW_w2_free": arb_to_dict(dw_free, 12),
                 "DW_w2_BZ_edge": arb_to_dict(dw_edge, 12),
             }
         )
-    return rows
+    return zpf_info, rows
 
 
 def disorder_mc_python(
@@ -237,7 +274,7 @@ def main() -> None:
     b_f = float(b_arb.mid())
 
     sym_checks = sym_verify_disorder_and_detuning()
-    thermal_rows = thermal_spreads_bouscal(ps)
+    zpf_info, thermal_rows = thermal_spreads_bouscal(ps)
 
     # Check exact N=2 symmetric dimer vs numerical Lyapunov across detuning d
     dimer_checks = []
@@ -289,7 +326,14 @@ def main() -> None:
         "precision_dps": ARB_DPS,
         "beta_halfw1": arb_to_dict(b_arb, 16),
         "sympy_checks": sym_checks,
+        "bouscal_2024_zpf_and_T_ho": zpf_info,
         "bouscal_2024_thermal_spreads": thermal_rows,
+        "thermal_model_note": (
+            "Primary widths use the exact quantum harmonic oscillator variance "
+            "(hbar / (2 m omega)) coth(hbar omega / (2 k_B T)); classical equipartition "
+            "values are stored separately as sigma_*_classical_nm for comparison only. "
+            "MC grid points use fixed dimensionless sigma_phi in {0.072, 0.258, 0.475}."
+        ),
         "dimer_detuning_hom_check": dimer_checks,
         "mc_python_grid": mc_grid,
         "mc_convergence_N16_sp0475": [

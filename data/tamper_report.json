@@ -23,8 +23,8 @@
     }
   ],
   "schema": "pc-1555-tamper/v1",
-  "tamper_tests_rejected": 36,
-  "tamper_tests_total": 36,
+  "tamper_tests_rejected": 39,
+  "tamper_tests_total": 39,
   "tests": [
     {
       "description": "Delete proof.md",
@@ -240,6 +240,24 @@
       "description": "Set verification_report overall_verified=False",
       "first_error": "vr_not_true",
       "id": "T36_vr_overall_false",
+      "rejected": true
+    },
+    {
+      "description": "Corrupt T3 N_lin_floor outside [2800, 3000]",
+      "first_error": "t3_lin_floor_range",
+      "id": "T37_t3_lin_floor_wrong",
+      "rejected": true
+    },
+    {
+      "description": "Inject sub-ZPF classical width 2.81 nm at 10 uK",
+      "first_error": "t4_sx_below_zpf",
+      "id": "T38_t4_sub_zpf_width",
+      "rejected": true
+    },
+    {
+      "description": "Delete bouscal_2024_zpf_and_T_ho metadata",
+      "first_error": "t4_missing_zpf",
+      "id": "T39_t4_missing_zpf_key",
       "rejected": true
     }
   ]
