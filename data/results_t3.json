@@ -20,6 +20,57 @@
     }
   },
   "chiral_single_atom_impossibility": {
+    "linear_bessel_limits_R_lim": [
+      {
+        "R_lim": 0.6366222561346381,
+        "diff_from_two_over_pi": 2.483767056693509e-06,
+        "lambda_a0_t1": 3.12112676056338e-05,
+        "t1": 1e-06,
+        "two_over_pi": 0.6366197723675814,
+        "u_star": 16019.73072833661
+      },
+      {
+        "R_lim": 0.6368686788661592,
+        "diff_from_two_over_pi": 0.00024890649857778335,
+        "lambda_a0_t1": 0.0031211267605633806,
+        "t1": 0.0001,
+        "two_over_pi": 0.6366197723675814,
+        "u_star": 160.07306520713533
+      },
+      {
+        "R_lim": 0.6391590752898857,
+        "diff_from_two_over_pi": 0.0025393029223043095,
+        "lambda_a0_t1": 0.031211267605633804,
+        "t1": 0.001,
+        "two_over_pi": 0.6366197723675814,
+        "u_star": 15.889656894695408
+      },
+      {
+        "R_lim": 0.6723111418177538,
+        "diff_from_two_over_pi": 0.03569136945017237,
+        "lambda_a0_t1": 0.312112676056338,
+        "t1": 0.01,
+        "two_over_pi": 0.6366197723675814,
+        "u_star": 1.3435022189480221
+      },
+      {
+        "R_lim": 0.6957282095877345,
+        "diff_from_two_over_pi": 0.05910843722015313,
+        "lambda_a0_t1": 3.1211267605633806,
+        "t1": 0.1,
+        "two_over_pi": 0.6366197723675814,
+        "u_star": 0.2125217126556429
+      },
+      {
+        "R_lim": 0.3259248191851595,
+        "diff_from_two_over_pi": -0.3106949531824219,
+        "lambda_a0_t1": 31.211267605633804,
+        "t1": 1.0,
+        "two_over_pi": 0.6366197723675814,
+        "u_star": 0.030165034416805077
+      }
+    ],
+    "linear_limit_note": "At fixed t1 > 0, the large-N optimum-to-bound ratio approaches the loss-dependent modified-Bessel limit R_lim(lambda) with lambda = a0*t1 (e.g. 0.636869 at t1=1e-4, 0.672311 at t1=1e-2); the limit 2/pi = 0.636620 is reached only as lambda = a0*t1 -> 0. In contrast, for fixed t2 > 0 in the quadratic case, m*beta_0 ~ sqrt(m)/(2*a0*sqrt(t2)) -> oo, so the quadratic ratio approaches 2/pi as N -> oo.",
     "linear_t1_1e-4": [
       {
         "N": 4,

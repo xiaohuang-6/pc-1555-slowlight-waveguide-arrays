@@ -144,6 +144,12 @@ def validate_repo_state(root: Path) -> tuple[bool, list[str]]:
     need(all(float(r["ratio_exact_to_bound"]["float"]) < 1.0 for r in t3["elementary_chiral_bound_arb_checks"]), "t3_elem_bound")
     need(all(r["ratio"] <= 1.0 + 1e-12 for r in t3["chiral_single_atom_impossibility"]["linear_t1_1e-4"]), "t3_chiral_lin_ub")
     need(all(r["ratio"] <= 1.0 + 1e-12 for r in t3["chiral_single_atom_impossibility"]["quadratic_t2_1e-5"]), "t3_chiral_quad_ub")
+    bessel_lims = t3["chiral_single_atom_impossibility"].get("linear_bessel_limits_R_lim", [])
+    need(len(bessel_lims) >= 5, "t3_missing_bessel_lims")
+    if len(bessel_lims) >= 5:
+        b_1e2 = next((r for r in bessel_lims if abs(r["t1"] - 1e-2) < 1e-12), None)
+        need(b_1e2 is not None and 0.67 < b_1e2["R_lim"] < 0.675, "t3_bessel_1e2_range")
+        need(all(r["R_lim"] <= 1.0 + 1e-12 for r in bessel_lims), "t3_bessel_gt_1")
 
     # T4 checks (quantum HO widths strictly >= zero-point widths)
     need("bouscal_2024_zpf_and_T_ho" in t4, "t4_missing_zpf")
@@ -221,7 +227,7 @@ def main() -> None:
                 }
             )
 
-    # 39 adversarial data/structure/hygiene tamper tests
+    # 40 adversarial data/structure/hygiene tamper tests
     run_tamper("T01_missing_proof_md", "Delete proof.md", lambda r: (r / "proof.md").unlink())
     run_tamper("T02_manifest_sha_flip", "Flip 1 byte in README.md without updating manifest", lambda r: (r / "README.md").write_text((r / "README.md").read_text() + " "))
     run_tamper("T03_manifest_count_wrong", "Wrong file_count in manifest.json", lambda r: mutate_json(r, "manifest.json", lambda d: d.__setitem__("file_count", 999), update_manifest=False))
@@ -261,6 +267,7 @@ def main() -> None:
     run_tamper("T37_t3_lin_floor_wrong", "Corrupt T3 N_lin_floor outside [2800, 3000]", lambda r: mutate_json(r, "data/results_t3.json", lambda d: d["linear_loss_t1_1e-6"].__setitem__("N_lin_floor_at_ng_3p35", 500.0)))
     run_tamper("T38_t4_sub_zpf_width", "Inject sub-ZPF classical width 2.81 nm at 10 uK", lambda r: mutate_json(r, "data/results_t4.json", lambda d: d["bouscal_2024_thermal_spreads"][1]["sigma_x_nm"].__setitem__("float", "2.81")))
     run_tamper("T39_t4_missing_zpf_key", "Delete bouscal_2024_zpf_and_T_ho metadata", lambda r: mutate_json(r, "data/results_t4.json", lambda d: d.pop("bouscal_2024_zpf_and_T_ho", None)))
+    run_tamper("T40_t3_bessel_lim_corrupt", "Corrupt linear Bessel limit R_lim at t1=1e-2 to 0.5", lambda r: mutate_json(r, "data/results_t3.json", lambda d: [x.__setitem__("R_lim", 0.5) for x in d["chiral_single_atom_impossibility"]["linear_bessel_limits_R_lim"] if abs(x["t1"] - 1e-2) < 1e-12]))
 
     # -O and PYTHONOPTIMIZE=1 literal exit 2 checks across every entrypoint
     opt_checks = []

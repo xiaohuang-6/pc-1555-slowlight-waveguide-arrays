@@ -291,6 +291,37 @@ def main() -> None:
             {"N": n, "ng_opt": ng_cq, "p1_opt": p_cq, "analytic_ub_m_m34": ub_cq, "ratio": p_cq / ub_cq}
         )
 
+    # Exact large-m Bessel limit for linear-loss chiral optimum-to-bound ratio:
+    # With m*beta_0 -> u = x/(a0*t1) and lambda = a0*t1, S_{m,m}(beta_0) -> exp(-2u)*I_0(2u),
+    # so R_lim(lambda) = 4*sqrt(2*e*lambda/pi) * sup_{u>0} [u * exp(-(2+lambda)*u) * I_0(2u)].
+    # This tends to 2/pi ONLY as lambda = a0*t1 -> 0 (not at fixed t1 > 0!).
+    from scipy.special import ive as bessel_ive
+
+    chiral_lin_bessel_limits = []
+    for t1_val in [1e-6, 1e-4, 1e-3, 1e-2, 1e-1, 1.0]:
+        lam = a0 * t1_val
+        rb = spo.minimize_scalar(
+            lambda lu: -float(np.exp(lu) * np.exp(-lam * np.exp(lu)) * bessel_ive(0, 2.0 * np.exp(lu))),
+            bounds=(np.log(1e-6), np.log(1e8)),
+            method="bounded",
+            options={"xatol": 1e-12},
+        )
+        u_star = float(np.exp(rb.x))
+        peak = float(-rb.fun)
+        ub_coeff = float(np.sqrt(np.pi) / (4.0 * np.sqrt(2.0 * np.e * lam)))
+        R_lim = peak / ub_coeff
+        assert R_lim <= 1.0 + 1e-12
+        chiral_lin_bessel_limits.append(
+            {
+                "t1": t1_val,
+                "lambda_a0_t1": lam,
+                "u_star": u_star,
+                "R_lim": R_lim,
+                "two_over_pi": float(2.0 / np.pi),
+                "diff_from_two_over_pi": float(R_lim - 2.0 / np.pi),
+            }
+        )
+
     # Certified 80-dps Arb check of leading-order linear plateau constant c0 = 2*sqrt(a0*t1/3)
     t1_arb = arb_from_str("1e-6")
     plateau_c0_arb = 2 * (a0_arb * t1_arb / 3).sqrt()
@@ -339,6 +370,14 @@ def main() -> None:
         "chiral_single_atom_impossibility": {
             "linear_t1_1e-4": chiral_lin_rows,
             "quadratic_t2_1e-5": chiral_quad_rows,
+            "linear_bessel_limits_R_lim": chiral_lin_bessel_limits,
+            "linear_limit_note": (
+                "At fixed t1 > 0, the large-N optimum-to-bound ratio approaches the loss-dependent "
+                "modified-Bessel limit R_lim(lambda) with lambda = a0*t1 (e.g. 0.636869 at t1=1e-4, "
+                "0.672311 at t1=1e-2); the limit 2/pi = 0.636620 is reached only as lambda = a0*t1 -> 0. "
+                "In contrast, for fixed t2 > 0 in the quadratic case, m*beta_0 ~ sqrt(m)/(2*a0*sqrt(t2)) -> oo, "
+                "so the quadratic ratio approaches 2/pi as N -> oo."
+            ),
         },
     }
     write_json_deterministic(repo_root() / "data" / "results_t3.json", out)

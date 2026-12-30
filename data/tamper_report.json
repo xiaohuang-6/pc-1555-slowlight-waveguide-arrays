@@ -23,8 +23,8 @@
     }
   ],
   "schema": "pc-1555-tamper/v1",
-  "tamper_tests_rejected": 39,
-  "tamper_tests_total": 39,
+  "tamper_tests_rejected": 40,
+  "tamper_tests_total": 40,
   "tests": [
     {
       "description": "Delete proof.md",
@@ -258,6 +258,12 @@
       "description": "Delete bouscal_2024_zpf_and_T_ho metadata",
       "first_error": "t4_missing_zpf",
       "id": "T39_t4_missing_zpf_key",
+      "rejected": true
+    },
+    {
+      "description": "Corrupt linear Bessel limit R_lim at t1=1e-2 to 0.5",
+      "first_error": "t3_bessel_1e2_range",
+      "id": "T40_t3_bessel_lim_corrupt",
       "rejected": true
     }
   ]
